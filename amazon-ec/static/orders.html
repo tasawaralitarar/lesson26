@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注文履歴 - ALI BABA SHOP</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js"></script>
+</head>
+<body>
+    <div class="company-banner" id="company-name">🏢 ALI BABA SHOP</div>
+    <header class="navbar">
+        <a class="brand" href="index.html">🛒 ALI BABA SHOP</a>
+        <nav class="nav-links">
+            <a href="index.html" class="nav-link">商品一覧</a>
+            <a href="cart.html" class="nav-link">🛒 カート</a>
+            <a href="orders.html" class="nav-link active">📦 注文履歴</a>
+            <a href="addresses.html" class="nav-link">🏠 住所録</a>
+            <a href="notifications.html" class="nav-link" id="nav-notif">🔔 お知らせ</a>
+        </nav>
+        <div class="auth-buttons">
+            <a href="login.html" class="btn btn-login">ログイン</a>
+            <a href="register.html" class="btn btn-register">会員登録</a>
+        </div>
+    </header>
+    <main class="container container-wide">
+        <h1>📦 注文履歴</h1>
+
+        <!-- 購入金額合計（決済済みのみ）と並び替え -->
+        <div class="order-summary">
+            <div class="order-total" id="order-total">購入金額合計（決済済みのみ）: ¥0</div>
+            <label>並び順:
+                <select id="order-sort">
+                    <option value="desc">新しい順</option>
+                    <option value="asc">古い順</option>
+                </select>
+            </label>
+        </div>
+
+        <!-- 検索・絞り込み -->
+        <div class="filter-row" style="margin-bottom: 14px;">
+            <input type="text" id="order-search-name" placeholder="商品名・注文番号で検索...">
+            <input type="date" id="order-search-date">
+            <select id="order-search-status">
+                <option value="">すべての配送状況</option>
+                <option value="受付">受付</option>
+                <option value="発送準備中">発送準備中</option>
+                <option value="発送済み">発送済み</option>
+                <option value="配達済み">配達済み</option>
+                <option value="キャンセル">キャンセル</option>
+            </select>
+            <button type="button" id="order-filter-reset" class="btn-sm btn-ghost">リセット</button>
+        </div>
+
+        <!-- 商品交換パネル -->
+        <section id="exchange-panel" class="admin-panel" hidden style="margin-bottom: 16px;">
+            <h3 id="exchange-title">商品交換の申請</h3>
+            <div class="filter-row">
+                <select id="exchange-target-select"></select>
+                <button type="button" id="exchange-submit-btn" class="btn-sm">交換を申請する</button>
+                <button type="button" id="exchange-cancel-btn" class="btn-sm btn-ghost">閉じる</button>
+            </div>
+        </section>
+
+        <!-- 注文一覧テーブル -->
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>注文番号</th>
+                        <th>購入日時</th>
+                        <th>商品名</th>
+                        <th class="num">数量</th>
+                        <th class="num">支払金額</th>
+                        <th>決済・配送状況</th>
+                        <th>配送先</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="order-items"></tbody>
+            </table>
+        </div>
+    </main>
+    <script src="orders.js"></script>
+</body>
+</html>

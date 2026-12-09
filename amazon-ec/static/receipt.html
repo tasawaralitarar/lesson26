@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>領収書（授業用模擬） - ALI BABA SHOP</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js"></script>
+    <style>
+        .receipt-box { max-width: 640px; margin: 24px auto; padding: 32px; background: #fff; border: 2px solid #232f3e; border-radius: 10px; }
+        .receipt-amount { font-size: 1.8rem; font-weight: bold; border-bottom: 2px solid #232f3e; padding: 12px 0; margin: 16px 0; text-align: center; }
+        @media print {
+            .navbar, .no-print { display: none !important; }
+            body { background: #fff; }
+            .receipt-box { border: 1px solid #000; box-shadow: none; margin: 0; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="index.html">🛒 ALI BABA SHOP</a>
+        <div class="auth-buttons"></div>
+    </header>
+    <main class="container">
+        <div class="receipt-box" id="receipt-area">
+            <h1 style="text-align: center; margin-bottom: 6px;">領 収 書</h1>
+            <p style="text-align: center; color: #6b7280; margin-top: 0;">（授業用サンプル・模擬領収書）</p>
+            <p id="r-date" style="text-align: right;"></p>
+            <p id="r-user" style="font-size: 1.15rem; font-weight: bold;"></p>
+            <div class="receipt-amount" id="r-amount">金額：¥0 -</div>
+            <p><strong>但し書き：</strong>お品代として（<span id="r-item"></span>）</p>
+            <p><strong>注文番号：</strong><span id="r-group"></span></p>
+            <p><strong>適用クーポン：</strong><span id="r-coupon">なし</span></p>
+            <p><strong>配送先：</strong><span id="r-address"></span></p>
+            <hr style="margin: 20px 0;">
+            <p style="text-align: right; margin: 0;"><strong>ALI BABA SHOP</strong>（授業演習用ECサイト）</p>
+        </div>
+        <div class="no-print" style="text-align: center; margin-top: 16px;">
+            <button type="button" onclick="window.print()">🖨️ この領収書を印刷する</button>
+            <button type="button" class="btn-ghost" onclick="window.close()">閉じる</button>
+        </div>
+    </main>
+    <script>
+        (async () => {
+            const id = Number(new URLSearchParams(window.location.search).get("id"));
+            if (!id) return;
+            const [meRes, ordRes] = await Promise.all([fetch("/api/me"), fetch("/api/orders")]);
+            if (!meRes.ok || !ordRes.ok) return;
+            const me = await meRes.json();
+            const orders = await ordRes.json();
+            const o = orders.find(x => x.id === id);
+            if (!o) {
+                document.getElementById("receipt-area").innerHTML = "<p>対象の注文が見つかりません。</p>";
+                return;
+            }
+            document.getElementById("r-date").textContent = "発行日: " + new Date().toLocaleDateString("ja-JP");
+            document.getElementById("r-user").textContent = `${me.username} 様`;
+            document.getElementById("r-amount").textContent = `金額：¥${o.paid_amount.toLocaleString()} -（税込）`;
+            document.getElementById("r-item").textContent = `${o.product_name} × ${o.quantity}点`;
+            document.getElementById("r-group").textContent = o.order_group_id;
+            document.getElementById("r-coupon").textContent = o.coupon_code || "なし";
+            document.getElementById("r-address").textContent = o.shipping_address || "指定なし";
+        })();
+    </script>
+</body>
+</html>

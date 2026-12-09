@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>お支払い - ALI BABA SHOP</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js"></script>
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="index.html">🛒 ALI BABA SHOP</a>
+        <nav class="nav-links">
+            <a href="index.html" class="nav-link">商品一覧</a>
+            <a href="cart.html" class="nav-link active">🛒 カート</a>
+            <a href="orders.html" class="nav-link">📦 注文履歴</a>
+            <a href="addresses.html" class="nav-link">🏠 住所録</a>
+            <a href="notifications.html" class="nav-link">🔔 お知らせ</a>
+        </nav>
+        <div class="auth-buttons">
+            <a href="login.html" class="btn btn-login">ログイン</a>
+            <a href="register.html" class="btn btn-register">会員登録</a>
+        </div>
+    </header>
+    <main class="container">
+        <h1>お支払い</h1>
+        <div id="payment-container">
+            <p id="subtotal-display" class="muted"></p>
+            <p id="discount-display" style="color: #2e7d32; font-weight: bold;"></p>
+            <h2 id="amount-display">支払金額：0円</h2>
+
+            <!-- クーポン割引 -->
+            <div class="coupon-box">
+                <label for="coupon-code"><strong>クーポンコード（任意）</strong></label>
+                <div class="filter-row" style="margin-top: 6px;">
+                    <input type="text" id="coupon-code" placeholder="例: WELCOME10 / SAVE500">
+                    <button type="button" id="apply-coupon-btn" class="btn-sm btn-ghost">適用</button>
+                </div>
+                <p id="coupon-msg" class="muted" style="font-size: 0.85rem; margin: 4px 0 0;"></p>
+            </div>
+
+            <form id="payment-form" style="margin-top: 18px;">
+                <h3>支払方法</h3>
+                <label class="pay-option">
+                    <input type="radio" name="method" value="credit" checked> 💳 クレジットカード
+                </label>
+                <label class="pay-option">
+                    <input type="radio" name="method" value="qr"> 📱 バーコード決済（PayPay / コンビニ決済等）
+                </label>
+                <label class="pay-option">
+                    <input type="radio" name="method" value="bank"> 🏦 銀行振込
+                </label>
+                <label class="pay-option">
+                    <input type="radio" name="method" value="cod"> 📦 代金引換
+                </label>
+
+                <!-- バーコード表示エリア -->
+                <div id="qr-box" hidden style="margin: 14px 0; padding: 16px; background: #fff; border: 2px dashed var(--orange); border-radius: 12px; text-align: center;">
+                    <p style="margin: 0 0 10px; font-weight: bold; color: var(--navy);">📱 支払い用バーコードをスキャンしてください</p>
+                    <img id="qr-image" src="" alt="お支払い用バーコード" style="width: 100%; max-width: 300px; height: 90px; object-fit: contain; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: #fff;">
+                    <p id="qr-amount-text" style="margin: 8px 0 4px; font-weight: bold; color: var(--orange-dark);"></p>
+                    <p class="muted" style="font-size: 0.82rem; margin: 0;">読み取り完了後、下の「決済する」ボタンを押してください。</p>
+                </div>
+
+                <button type="submit" id="pay-btn">決済する</button>
+            </form>
+            <div id="message" class="message"></div>
+        </div>
+    </main>
+    <script src="payment.js"></script>
+</body>
+</html>

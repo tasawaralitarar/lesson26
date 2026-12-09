@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALI BABA SHOP</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js"></script>
+</head>
+<body>
+    <div class="company-banner" id="company-name">🏢 ALI BABA SHOP</div>
+    <header class="navbar">
+        <a class="brand" href="index.html">🛒 ALI BABA SHOP</a>
+        <nav class="nav-links">
+            <a href="index.html" class="nav-link active">商品一覧</a>
+            <a href="cart.html" class="nav-link">🛒 カート</a>
+            <a href="orders.html" class="nav-link">📦 注文履歴</a>
+            <a href="addresses.html" class="nav-link">🏠 住所録</a>
+            <a href="notifications.html" class="nav-link" id="nav-notif">🔔 お知らせ</a>
+        </nav>
+        <div class="auth-buttons">
+            <a href="login.html" class="btn btn-login">ログイン</a>
+            <a href="register.html" class="btn btn-register">会員登録</a>
+        </div>
+    </header>
+    <main class="container">
+        <p id="login-status"></p>
+        <h1>商品一覧</h1>
+
+        <section class="filter-bar">
+            <div class="filter-row">
+                <input type="text" id="search-keyword" placeholder="商品名で検索...">
+                <select id="filter-category">
+                    <option value="">すべてのカテゴリ</option>
+                </select>
+                <input type="number" id="filter-max-price" placeholder="上限価格（円）" min="1">
+                <select id="sort-price">
+                    <option value="">並び替え（標準）</option>
+                    <option value="asc">価格の安い順</option>
+                    <option value="desc">価格の高い順</option>
+                </select>
+            </div>
+            <div class="filter-row filter-checks">
+                <label class="check-label"><input type="checkbox" id="filter-in-stock"> 在庫ありのみ</label>
+                <label class="check-label"><input type="checkbox" id="filter-wishlist"> ❤️ ほしい物リストのみ</label>
+                <button type="button" id="reset-filters" class="btn-sm btn-ghost">条件をリセット</button>
+            </div>
+        </section>
+
+        <div id="message" class="message"></div>
+        <div id="product-list">
+            <p>商品を読み込んでいます...</p>
+        </div>
+
+        <section id="recent-section" class="recent-section" hidden>
+            <h2>最近見た商品</h2>
+            <div id="recent-list" class="recent-grid"></div>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

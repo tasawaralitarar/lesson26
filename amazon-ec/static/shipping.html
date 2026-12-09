@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配送・返品・交換管理 - ALI BABA SHOP</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js"></script>
+</head>
+<body>
+    <div class="company-banner" id="company-name">🏢 ALI BABA SHOP</div>
+    <header class="navbar">
+        <a class="brand" href="admin.html">🛠️ ALI BABA 管理者画面</a>
+        <nav class="nav-links">
+            <a href="admin.html" class="nav-link">⚙️ 商品・割引管理</a>
+            <a href="shipping.html" class="nav-link active">🚚 配送・返品・交換管理</a>
+            <a href="index.html" class="nav-link" style="border: 1px dashed rgba(255,255,255,0.5);">🏪 顧客画面を確認</a>
+        </nav>
+        <div class="auth-buttons">
+            <a href="login.html" class="btn btn-login">ログイン</a>
+        </div>
+    </header>
+    <main class="container container-wide">
+        <h1>配送・返品・交換管理</h1>
+        <p id="message" role="status">管理者権限を確認しています。</p>
+        <section id="panel" class="admin-panel" hidden>
+            <button id="reload" type="button" class="btn-sm btn-ghost">一覧を更新</button>
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>注文番号 / ID</th>
+                            <th>商品 / 交換先</th>
+                            <th class="num">数量</th>
+                            <th>配送先</th>
+                            <th>決済・配送・追跡</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shipments"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="shipping.js"></script>
+</body>
+</html>

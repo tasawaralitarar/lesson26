@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>住所録 - ALI BABA SHOP</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js"></script>
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="index.html">🛒 ALI BABA SHOP</a>
+        <nav class="nav-links">
+            <a href="index.html" class="nav-link">商品一覧</a>
+            <a href="cart.html" class="nav-link">🛒 カート</a>
+            <a href="orders.html" class="nav-link">📦 注文履歴</a>
+            <a href="addresses.html" class="nav-link active">🏠 住所録</a>
+            <a href="notifications.html" class="nav-link">🔔 お知らせ</a>
+        </nav>
+        <div class="auth-buttons"></div>
+    </header>
+    <main class="container">
+        <h1>住所録（授業用架空住所）</h1>
+        <p id="message" role="status"></p>
+
+        <section class="admin-panel">
+            <h2 id="addr-form-title">新しい配送先を登録</h2>
+            <form id="address-form">
+                <div class="admin-fields">
+                    <label class="admin-field">ラベル（自宅・会社など）
+                        <input id="addr-label" type="text" value="自宅" maxlength="30" required>
+                    </label>
+                    <label class="admin-field">受取人氏名
+                        <input id="addr-recipient" type="text" placeholder="例：山田 太郎" maxlength="50" required>
+                    </label>
+                    <label class="admin-field">郵便番号
+                        <input id="addr-postal" type="text" placeholder="例：100-0001" maxlength="20" required>
+                    </label>
+                </div>
+                <div class="admin-fields" style="margin-top: 12px;">
+                    <label class="admin-field" style="grid-column: span 2;">住所
+                        <input id="addr-line" type="text" placeholder="例：東京都千代田区千代田1-1 サンプルマンション101" maxlength="150" required>
+                    </label>
+                    <label class="admin-field">電話番号（任意）
+                        <input id="addr-phone" type="text" placeholder="例：090-0000-0000" maxlength="20">
+                    </label>
+                </div>
+                <div class="admin-actions">
+                    <button type="submit" id="addr-submit">登録する</button>
+                    <button type="button" id="addr-cancel" class="btn-ghost" hidden>編集をやめる</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="admin-panel">
+            <h2>登録済みの住所一覧</h2>
+            <div id="address-list">読み込み中...</div>
+        </section>
+    </main>
+    <script>
+        let editAddrId = null;
+        const $ = id => document.getElementById(id);
+
+        async function loadAddresses() {
+            const res = await fetch("/api/addresses");
+            if (!res.ok) return;
+            const list = await res.json();
+            const box = $("address-list");
+            box.innerHTML = "";
+            if (!list.length) {
+                box.innerHTML = "<p>登録された住所はありません。</p>";
+                return;
+            }
+            list.forEach(a => {
+                const div = document.createElement("div");
+                div.className = "review-item";
+                div.innerHTML = `
+                    <div><strong>[${escapeHtml(a.label)}] ${escapeHtml(a.recipient)} 様</strong></div>
+                    <div>〒${escapeHtml(a.postal_code)} ${escapeHtml(a.address_line)}</div>
+                    <div class="muted">${a.phone ? "TEL: " + escapeHtml(a.phone) : ""}</div>
+                `;
+                const actions = document.createElement("div");
+                actions.style.marginTop = "8px";
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "btn-sm btn-ghost";
+                editBtn.textContent = "編集";
+                editBtn.onclick = () => {
+                    editAddrId = a.id;
+                    $("addr-label").value = a.label;
+                    $("addr-recipient").value = a.recipient;
+                    $("addr-postal").value = a.postal_code;
+                    $("addr-line").value = a.address_line;
+                    $("addr-phone").value = a.phone;
+                    $("addr-form-title").textContent = "住所を編集";
+                    $("addr-submit").textContent = "変更を保存";
+                    $("addr-cancel").hidden = false;
+                };
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn-sm btn-danger";
+                delBtn.style.marginLeft = "6px";
+                delBtn.textContent = "削除";
+                delBtn.onclick = async () => {
+                    if (!confirm("この住所を削除しますか？")) return;
+                    await fetch(`/api/addresses?id=${a.id}`, { method: "DELETE" });
+                    loadAddresses();
+                };
+                actions.appendChild(editBtn);
+                actions.appendChild(delBtn);
+                div.appendChild(actions);
+                box.appendChild(div);
+            });
+        }
+
+        function resetAddrForm() {
+            editAddrId = null;
+            $("address-form").reset();
+            $("addr-label").value = "自宅";
+            $("addr-form-title").textContent = "新しい配送先を登録";
+            $("addr-submit").textContent = "登録する";
+            $("addr-cancel").hidden = true;
+        }
+
+        $("addr-cancel").addEventListener("click", resetAddrForm);
+        $("address-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                label: $("addr-label").value,
+                recipient: $("addr-recipient").value,
+                postal_code: $("addr-postal").value,
+                address_line: $("addr-line").value,
+                phone: $("addr-phone").value
+            };
+            const url = editAddrId ? `/api/addresses?id=${editAddrId}` : "/api/addresses";
+            const method = editAddrId ? "PUT" : "POST";
+            const res = await fetch(url, {
+                method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                $("message").textContent = editAddrId ? "住所を更新しました。" : "住所を登録しました。";
+                resetAddrForm();
+                loadAddresses();
+            } else {
+                alert(await res.text());
+            }
+        });
+
+        function escapeHtml(str) {
+            return String(str || "").replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+        loadAddresses();
+    </script>
+</body>
+</html>

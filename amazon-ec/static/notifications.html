@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>お知らせ - ALI BABA SHOP</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js"></script>
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="index.html">🛒 ALI BABA SHOP</a>
+        <nav class="nav-links">
+            <a href="index.html" class="nav-link">商品一覧</a>
+            <a href="cart.html" class="nav-link">🛒 カート</a>
+            <a href="orders.html" class="nav-link">📦 注文履歴</a>
+            <a href="addresses.html" class="nav-link">🏠 住所録</a>
+            <a href="notifications.html" class="nav-link active">🔔 お知らせ</a>
+        </nav>
+        <div class="auth-buttons"></div>
+    </header>
+    <main class="container">
+        <h1>注文・発送のお知らせ（画面内通知）</h1>
+        <div style="margin-bottom: 14px;">
+            <button type="button" id="mark-read-btn" class="btn-sm btn-ghost">すべて既読にする</button>
+        </div>
+        <div id="notif-list" class="admin-panel">読み込み中...</div>
+    </main>
+    <script>
+        async function loadNotifs() {
+            const res = await fetch("/api/notifications");
+            if (!res.ok) return;
+            const data = await res.json();
+            const box = document.getElementById("notif-list");
+            box.innerHTML = "";
+            if (!data.items || !data.items.length) {
+                box.innerHTML = "<p>お知らせはありません。</p>";
+                return;
+            }
+            data.items.forEach(n => {
+                const div = document.createElement("div");
+                div.className = "review-item";
+                if (!n.is_read) div.style.background = "#fffbeb";
+                div.innerHTML = `
+                    <div class="review-head">
+                        <strong>${n.is_read ? "" : "🆕 "}${escapeHtml(n.title)}</strong>
+                        <span class="muted">${escapeHtml((n.created_at || "").slice(0, 16))}</span>
+                    </div>
+                    <p class="review-body">${escapeHtml(n.body)}</p>
+                `;
+                box.appendChild(div);
+            });
+        }
+        document.getElementById("mark-read-btn").addEventListener("click", async () => {
+            await fetch("/api/notifications/read", { method: "POST" });
+            loadNotifs();
+        });
+        function escapeHtml(str) {
+            return String(str || "").replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+        loadNotifs();
+    </script>
+</body>
+</html>
